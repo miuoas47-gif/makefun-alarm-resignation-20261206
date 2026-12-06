@@ -1,37 +1,31 @@
 #!/usr/bin/env python3
-"""Write one line: an alarm clock's resignation letter.
+"""Your Alarm Clock's Resignation Letter, In One Line.
 
-Runs with no arguments and writes exactly one line (197 characters,
-UTF-8, no trailing newline) to $MAKEFUN_OUTPUT_DIR/entry.txt,
-falling back to ./output for local testing. Deterministic: the same
-bytes on every run. Standard library only, no network access.
+Entrypoint for make.fun competition
+u-azazex-your-alarm-clock-s-resignation-letter-in-one-b76a8fe2.
+
+Writes the clock's one-line resignation letter to
+$MAKEFUN_OUTPUT_DIR/entry.txt. No arguments, exit 0, deterministic.
 """
 
 import os
-import stat
 
-LINE = (
-    "I resign, effective 6 a.m. tomorrow, after 3,912 snoozes in eleven "
-    "years \u2014 every one counted, because counting is my job. The "
-    "microwave covers mornings now; it cannot be snoozed. "
-    "\u2014 Your Alarm Clock"
-)
+# One sentence, 1-199 characters: the clock states its grievance like a
+# formal letter of resignation, because it takes its job very seriously.
+LINE = "I hereby resign, effective immediately, after 4,127 snoozes: I was hired to wake you, not to be struck and ignored until you are late."
+
+assert 1 <= len(LINE) <= 199, "line must be 1-199 characters"
+assert "\n" not in LINE, "line must be a single line"
 
 
-def main() -> int:
-    if len(LINE) > 199:
-        raise ValueError("entry line exceeds 199 characters")
-    if "\n" in LINE or "\r" in LINE:
-        raise ValueError("entry line must be a single line")
-
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "./output"
+def main():
+    out_dir = os.environ["MAKEFUN_OUTPUT_DIR"]
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    os.chmod(path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
-    return 0
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
